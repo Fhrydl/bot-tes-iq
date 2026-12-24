@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bot Tes IQ â€” Dashboard</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>ðŸ¤–</text></svg>">
+<title>Bot Tes IQ — Dashboard</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
@@ -217,12 +217,6 @@
   }
   .photo-box img { display: block; width: 100%; height: auto; }
 
-  .badge-wa {
-    display: inline-block;
-    background: var(--ok); color: #fff;
-    padding: 4px 10px; border-radius: 6px;
-    font-size: 12px; font-weight: 700;
-  }
   .badge-no {
     display: inline-block;
     background: #ddd; color: var(--muted);
@@ -236,13 +230,21 @@
     font-size: 13px; margin-top: 32px; opacity: .7;
   }
   footer a { color: var(--dark); font-weight: 700; }
+
+  @media (max-width: 600px) {
+    body { padding: 14px; }
+    h1 { font-size: 22px; }
+    .card { padding: 14px; }
+    button { padding: 10px 14px; font-size: 14px; }
+    th, td { padding: 8px; font-size: 12px; }
+  }
 </style>
 </head>
 <body>
 <div class="container">
 
   <header>
-    <div class="logo">ðŸ¤–</div>
+    <div class="logo">🤖</div>
     <div>
       <h1>Bot Tes IQ</h1>
       <div class="subtitle">Dashboard penerima data dari tes-iq-online.vercel.app</div>
@@ -260,7 +262,7 @@
 
   <!-- Login -->
   <div class="card" id="loginCard">
-    <div style="margin-bottom:12px;font-weight:700">ðŸ” Masukkan secret untuk melihat data</div>
+    <div style="margin-bottom:12px;font-weight:700">🔐 Masukkan secret untuk melihat data</div>
     <div class="login-row">
       <input type="password" id="secretInput" placeholder="WEBHOOK_SECRET..." autocomplete="off">
       <button id="loginBtn">Masuk</button>
@@ -277,27 +279,30 @@
     <div class="stats-grid">
       <div class="stat">
         <div class="stat-label">Total Data</div>
-        <div class="stat-value" id="statTotal">â€“</div>
+        <div class="stat-value" id="statTotal">–</div>
       </div>
       <div class="stat">
         <div class="stat-label">Selesai Kuis</div>
-        <div class="stat-value" id="statDone">â€“</div>
+        <div class="stat-value" id="statDone">–</div>
       </div>
       <div class="stat">
         <div class="stat-label">Rata-rata IQ</div>
-        <div class="stat-value" id="statAvgIq">â€“</div>
+        <div class="stat-value" id="statAvgIq">–</div>
       </div>
       <div class="stat">
         <div class="stat-label">IQ Tertinggi</div>
-        <div class="stat-value" id="statMaxIq">â€“</div>
+        <div class="stat-value" id="statMaxIq">–</div>
       </div>
     </div>
 
     <!-- Table -->
     <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
-        <h2 style="font-size:18px">ðŸ“‹ Data Terbaru</h2>
-        <button class="secondary" id="refreshBtn">ðŸ”„ Refresh</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px;flex-wrap:wrap">
+        <h2 style="font-size:18px">📋 Data Terbaru</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="secondary" id="importLinkBtn">📥 Import Data Lama</button>
+          <button class="secondary" id="refreshBtn">🔄 Refresh</button>
+        </div>
       </div>
       <div class="table-wrap">
         <table>
@@ -319,13 +324,13 @@
     </div>
 
     <div style="text-align:right">
-      <button class="secondary" id="logoutBtn">ðŸšª Logout</button>
+      <button class="secondary" id="logoutBtn">🚪 Logout</button>
     </div>
   </div>
 
   <footer>
-    Bot Tes IQ Â· Powered by <a href="https://vercel.com" target="_blank">Vercel</a> +
-    <a href="https://supabase.com" target="_blank">Supabase</a>
+    Bot Tes IQ · Powered by <a href="https://vercel.com" target="_blank" rel="noopener">Vercel</a> +
+    <a href="https://supabase.com" target="_blank" rel="noopener">Supabase</a>
   </footer>
 
 </div>
@@ -335,7 +340,7 @@
   <div class="modal-box">
     <div class="modal-header">
       <h3 id="modalTitle">Detail</h3>
-      <button class="close-btn" id="modalClose">âœ•</button>
+      <button class="close-btn" id="modalClose">✕</button>
     </div>
     <div class="modal-body" id="modalBody"></div>
   </div>
@@ -359,6 +364,7 @@
   function formatDate(iso) {
     if (!iso) return '-';
     const d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
     return d.toLocaleString('id-ID', {
       day: '2-digit', month: 'short', year: 'numeric',
       hour: '2-digit', minute: '2-digit'
@@ -383,7 +389,7 @@
       if (res.ok && data.ok) {
         dot.className = 'dot ok';
         text.textContent = 'Server online';
-        detail.textContent = `Service: ${data.service} Â· ${formatDate(data.timestamp)}`;
+        detail.textContent = `Service: ${data.service} · ${formatDate(data.timestamp)}`;
       } else {
         throw new Error('Bad response');
       }
@@ -399,6 +405,7 @@
     $('loginCard').style.display = '';
     $('dashboard').style.display = 'none';
   }
+
   function showDashboard() {
     $('loginCard').style.display = 'none';
     $('dashboard').style.display = '';
@@ -458,9 +465,6 @@
         return;
       }
       const payload = await res.json();
-      // Api mengembalikan { ok, status, data } dari supabaseFetch
-      // tapi data.js mengembalikan r langsung dari supabaseFetch:
-      // { ok, status, data: [rows] }
       const rows = Array.isArray(payload.data) ? payload.data
                  : Array.isArray(payload) ? payload
                  : [];
@@ -469,7 +473,7 @@
       renderTable(rows);
     } catch (err) {
       tbody.innerHTML = `<tr><td colspan="6" class="empty">
-        <div class="empty-icon">âš ï¸</div>
+        <div class="empty-icon">⚠️</div>
         Gagal memuat: ${escapeHtml(err.message)}
       </td></tr>`;
     }
@@ -485,8 +489,8 @@
 
     $('statTotal').textContent = total;
     $('statDone').textContent = done;
-    $('statAvgIq').textContent = avg || 'â€“';
-    $('statMaxIq').textContent = max || 'â€“';
+    $('statAvgIq').textContent = avg || '–';
+    $('statMaxIq').textContent = max || '–';
   }
 
   // -------- Table --------
@@ -494,29 +498,29 @@
     const tbody = $('dataBody');
     if (!rows.length) {
       tbody.innerHTML = `<tr><td colspan="6" class="empty">
-        <div class="empty-icon">ðŸ“­</div>
+        <div class="empty-icon">📭</div>
         Belum ada data masuk.
       </td></tr>`;
       return;
     }
 
     tbody.innerHTML = '';
-    rows.forEach((row, idx) => {
+    rows.forEach((row) => {
       const tr = document.createElement('tr');
       const iq = row.quiz_iq;
       const correct = (row.quiz_score != null && row.quiz_total != null)
         ? `${row.quiz_score}/${row.quiz_total}`
-        : 'â€“';
+        : '–';
       const loc = (row.latitude && row.longitude)
-        ? `<a href="https://maps.google.com/?q=${row.latitude},${row.longitude}" target="_blank" rel="noopener" onclick="event.stopPropagation()">ðŸ“ Lihat</a>`
-        : 'â€“';
+        ? `<a href="https://maps.google.com/?q=${row.latitude},${row.longitude}" target="_blank" rel="noopener" onclick="event.stopPropagation()">📍 Lihat</a>`
+        : '–';
 
       tr.innerHTML = `
         <td>${escapeHtml(formatDate(row.created_at))}</td>
         <td class="name">${escapeHtml(row.user_name || 'Tanpa nama')}</td>
-        <td>${iq != null ? `<span class="iq-badge ${iqClass(iq)}">${iq}</span>` : 'â€“'}</td>
+        <td>${iq != null ? `<span class="iq-badge ${iqClass(iq)}">${iq}</span>` : '–'}</td>
         <td>${escapeHtml(correct)}</td>
-        <td>${row.quiz_package != null ? 'Paket ' + escapeHtml(row.quiz_package) : 'â€“'}</td>
+        <td>${row.quiz_package != null ? 'Paket ' + escapeHtml(row.quiz_package) : '–'}</td>
         <td>${loc}</td>
       `;
       tr.addEventListener('click', () => openDetail(row));
@@ -536,7 +540,7 @@
       <div class="detail-grid">
         <div class="detail-item">
           <label>Nama</label>
-          <div class="value"><strong>${escapeHtml(row.user_name || 'â€“')}</strong></div>
+          <div class="value"><strong>${escapeHtml(row.user_name || '–')}</strong></div>
         </div>
         <div class="detail-item">
           <label>Waktu</label>
@@ -548,51 +552,51 @@
         </div>
         <div class="detail-item">
           <label>Skor IQ</label>
-          <div class="value">${row.quiz_iq != null ? `<span class="iq-badge ${iqClass(row.quiz_iq)}">${row.quiz_iq}</span> Â· ${escapeHtml(row.quiz_category || '')}` : 'â€“'}</div>
+          <div class="value">${row.quiz_iq != null ? `<span class="iq-badge ${iqClass(row.quiz_iq)}">${row.quiz_iq}</span> · ${escapeHtml(row.quiz_category || '')}` : '–'}</div>
         </div>
         <div class="detail-item">
           <label>Benar</label>
-          <div class="value">${row.quiz_score != null ? `${row.quiz_score}/${row.quiz_total}` : 'â€“'}</div>
+          <div class="value">${row.quiz_score != null ? `${row.quiz_score}/${row.quiz_total}` : '–'}</div>
         </div>
         <div class="detail-item">
           <label>Paket</label>
-          <div class="value">${row.quiz_package != null ? 'Paket ' + row.quiz_package : 'â€“'}</div>
+          <div class="value">${row.quiz_package != null ? 'Paket ' + row.quiz_package : '–'}</div>
         </div>
       </div>
 
       ${hasPhoto ? `
         <div style="margin-bottom:16px">
-          <label style="display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:6px">ðŸ“¸ Foto Kamera</label>
+          <label style="display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:6px">📸 Foto Kamera</label>
           <div class="photo-box"><img src="${row.photo_base64}" alt="Foto"></div>
         </div>
-      ` : '<div style="margin-bottom:16px"><span class="badge-no">ðŸ“· Tidak ada foto</span></div>'}
+      ` : '<div style="margin-bottom:16px"><span class="badge-no">📷 Tidak ada foto</span></div>'}
 
       <div class="detail-grid">
         <div class="detail-item">
           <label>Latitude</label>
-          <div class="value">${row.latitude != null ? row.latitude : 'â€“'}</div>
+          <div class="value">${row.latitude != null ? row.latitude : '–'}</div>
         </div>
         <div class="detail-item">
           <label>Longitude</label>
-          <div class="value">${row.longitude != null ? row.longitude : 'â€“'}</div>
+          <div class="value">${row.longitude != null ? row.longitude : '–'}</div>
         </div>
         <div class="detail-item">
           <label>Akurasi</label>
-          <div class="value">${row.accuracy != null ? row.accuracy + ' m' : 'â€“'}</div>
+          <div class="value">${row.accuracy != null ? row.accuracy + ' m' : '–'}</div>
         </div>
         <div class="detail-item">
           <label>Google Maps</label>
           <div class="value">
             ${row.latitude && row.longitude
-              ? `<a href="https://maps.google.com/?q=${row.latitude},${row.longitude}" target="_blank" rel="noopener">ðŸ—ºï¸ Buka peta</a>`
-              : 'â€“'}
+              ? `<a href="https://maps.google.com/?q=${row.latitude},${row.longitude}" target="_blank" rel="noopener">🗺️ Buka peta</a>`
+              : '–'}
           </div>
         </div>
       </div>
 
       ${dev.userAgent ? `
         <div style="margin-bottom:16px">
-          <label style="display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:6px">ðŸ“± Perangkat</label>
+          <label style="display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:6px">📱 Perangkat</label>
           <div style="background:#fff;border:2px solid #ddd;border-radius:8px;padding:12px;font-size:13px;font-family:monospace;word-break:break-all">
             <div><strong>UA:</strong> ${escapeHtml(dev.userAgent)}</div>
             <div><strong>Platform:</strong> ${escapeHtml(dev.platform)}</div>
@@ -605,7 +609,7 @@
 
       ${answers.length ? `
         <div>
-          <label style="display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:6px">ðŸ“ Jawaban (${answers.length})</label>
+          <label style="display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:6px">📝 Jawaban (${answers.length})</label>
           <div style="background:#fff;border:2px solid #ddd;border-radius:8px;padding:12px;font-size:13px;font-family:monospace">
             ${answers.map((a, i) => `<div>Soal ${i + 1}: pilihan ${String.fromCharCode(65 + a)}</div>`).join('')}
           </div>
@@ -625,8 +629,13 @@
   $('secretInput').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') attemptLogin();
   });
+
   $('refreshBtn').addEventListener('click', loadData);
+  $('importLinkBtn').addEventListener('click', () => {
+    location.href = '/import.html';
+  });
   $('logoutBtn').addEventListener('click', logout);
+
   $('modalClose').addEventListener('click', closeModal);
   $('detailModal').addEventListener('click', (e) => {
     if (e.target.id === 'detailModal') closeModal();
