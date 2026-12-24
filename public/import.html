@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Import Data Lama — Bot Tes IQ</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --cyan: #85d3df; --yellow: #f5a623; --dark: #1e1e1e;
+    --light: #f5f7f8; --muted: #5b6472; --ok: #2ecc71; --err: #e74c3c;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--cyan); color: var(--dark);
+    padding: 24px; min-height: 100vh;
+    background-image: radial-gradient(circle, rgba(30,30,30,0.08) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .container { max-width: 900px; margin: 0 auto; }
+  header { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+  .logo {
+    width: 56px; height: 56px; background: var(--yellow);
+    border: 4px solid var(--dark); border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; box-shadow: 5px 5px 0 var(--dark);
+  }
+  h1 { font-size: 24px; font-weight: 800; }
+  .card {
+    background: var(--light); border: 4px solid var(--dark);
+    border-radius: 16px; padding: 20px;
+    box-shadow: 6px 6px 0 var(--dark); margin-bottom: 18px;
+  }
+  label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; }
+  textarea, input[type="text"], input[type="number"] {
+    width: 100%; padding: 10px 12px;
+    border: 3px solid var(--dark); border-radius: 10px;
+    font-size: 14px; font-family: inherit; background: #fff;
+  }
+  textarea { min-height: 180px; resize: vertical; font-family: monospace; font-size: 13px; }
+  input:focus, textarea:focus { outline: none; border-color: var(--yellow); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 600px) { .grid2 { grid-template-columns: 1fr; } }
+  button {
+    padding: 12px 20px; border: 3px solid var(--dark); border-radius: 10px;
+    background: var(--yellow); font-weight: 700; font-size: 15px;
+    cursor: pointer; font-family: inherit; box-shadow: 4px 4px 0 var(--dark);
+  }
+  button:active { transform: translate(2px,2px); box-shadow: 2px 2px 0 var(--dark); }
+  button.secondary { background: #fff; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .drop-zone {
+    border: 3px dashed var(--dark); border-radius: 12px;
+    padding: 24px; text-align: center; background: #fff; cursor: pointer;
+  }
+  .drop-zone.dragover { background: #e6f7fa; border-color: var(--yellow); }
+  .photo-preview {
+    margin-top: 12px; border: 3px solid var(--dark); border-radius: 12px;
+    overflow: hidden; max-width: 320px; display: none;
+  }
+  .photo-preview img { display: block; width: 100%; height: auto; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .status { padding: 12px 16px; border-radius: 10px; font-weight: 600; margin-top: 12px; display: none; }
+  .status.ok { background: #d4f8e1; color: #1a7f37; border: 2px solid var(--ok); display: block; }
+  .status.err { background: #fde8e8; color: #b42318; border: 2px solid var(--err); display: block; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="logo">📥</div>
+    <div>
+      <h1>Import Data Lama</h1>
+      <div style="font-size:13px;color:var(--muted)">Copy-paste pesan Telegram + foto → masuk ke database</div>
+    </div>
+  </header>
+
+  <!-- Secret -->
+  <div class="card">
+    <label>Secret</label>
+    <input type="password" id="secretInput" placeholder="WEBHOOK_SECRET...">
+    <div class="hint">Otomatis terisi jika kamu sudah login di dashboard sebelumnya.</div>
+  </div>
+
+  <!-- Teks Telegram -->
+  <div class="card">
+    <label>1. Copy-paste teks pesan Telegram</label>
+    <textarea id="rawText" placeholder="📸 DATA PENGUJIAN TES IQ&#10;━━━━━━━━━━━━━━━━━━━━━&#10;..."></textarea>
+    <div class="hint">Field akan terisi otomatis saat teks di-paste/diketik.</div>
+  </div>
+
+  <!-- Foto -->
+  <div class="card">
+    <label>2. Foto dari Telegram (paste Ctrl+V di sini, atau klik untuk pilih file)</label>
+    <div class="drop-zone" id="dropZone">
+      📋 Klik di sini atau tekan <b>Ctrl+V</b> untuk paste gambar dari clipboard<br>
+      <span style="font-size:12px;color:var(--muted)">atau drag & drop file gambar</span>
+      <input type="file" id="fileInput" accept="image/*" style="display:none">
+    </div>
+    <div class="photo-preview" id="photoPreview">
+      <img id="photoImg" alt="Preview">
+    </div>
+  </div>
+
+  <!-- Hasil parse -->
+  <div class="card">
+    <label>3. Cek & edit data (terisi otomatis)</label>
+    <div class="grid2">
+      <div>
+        <label>Nama</label>
+        <input type="text" id="fName" placeholder="Nama lengkap">
+      </div>
+      <div>
+        <label>Waktu Pengujian (ISO / teks bebas)</label>
+        <input type="text" id="fTime" placeholder="2026-12-24T03:58:55.224Z">
+      </div>
+      <div>
+        <label>Latitude</label>
+        <input type="text" id="fLat" placeholder="5.1717485">
+      </div>
+      <div>
+        <label>Longitude</label>
+        <input type="text" id="fLng" placeholder="97.1321717">
+      </div>
+      <div>
+        <label>Akurasi (meter)</label>
+        <input type="text" id="fAcc" placeholder="12.13">
+      </div>
+      <div>
+        <label>Platform</label>
+        <input type="text" id="fPlatform" placeholder="Linux armv81">
+      </div>
+      <div>
+        <label>Layar</label>
+        <input type="text" id="fScreen" placeholder="360x800">
+      </div>
+      <div>
+        <label>Bahasa</label>
+        <input type="text" id="fLang" placeholder="id-ID">
+      </div>
+      <div>
+        <label>Zona Waktu</label>
+        <input type="text" id="fTz" placeholder="Asia/Jakarta">
+      </div>
+      <div>
+        <label>User Agent</label>
+        <input type="text" id="fUA" placeholder="Mozilla/5.0 ...">
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+    <button id="saveBtn">💾 Simpan ke Database</button>
+    <button class="secondary" onclick="location.href='/'">← Kembali ke Dashboard</button>
+  </div>
+  <div class="status" id="statusBox"></div>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const STORAGE_KEY = 'bot_tes_iq_secret';
+  let photoDataUrl = null;
+
+  // Prefill secret
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) $('secretInput').value = saved;
+
+  // ---------- Parser teks Telegram ----------
+  function parseTelegramText(raw) {
+    const text = raw.replace(/\r\n/g, '\n');
+    const get = (re) => { const m = text.match(re); return m ? m[1].trim() : ''; };
+
+    const name = get(/(?:NAMA LENGKAP|NAMA):\s*\n([^\n]+)/i) ||
+                 get(/👤[^\n]*NAMA[^\n]*:\s*([^\n]+)/i);
+
+    // UA ada di antara "PERANGKAT:" dan "Platform:"
+    let ua = '';
+    const uaMatch = text.match(/(?:PERANGKAT|DEVICE):\s*\n([\s\S]*?)\nPlatform:/i);
+    if (uaMatch) ua = uaMatch[1].replace(/\n/g, ' ').trim();
+
+    const platform = get(/Platform:\s*([^\n]+)/i);
+    const screen   = get(/Layar:\s*([^\n]+)/i);
+    const lang     = get(/Bahasa:\s*([^\n]+)/i);
+    const tz       = get(/Zona Waktu:\s*([^\n]+)/i);
+
+    const latLngMatch = text.match(/Lat:\s*([-\d.]+)\s*,\s*Lng:\s*([-\d.]+)/i);
+    const lat = latLngMatch ? latLngMatch[1] : '';
+    const lng = latLngMatch ? latLngMatch[2] : '';
+
+    const acc = get(/Akurasi:\s*([\d.]+)/i);
+    const time = get(/WAKTU PENGUJIAN:\s*\n?([^\n]+)/i) ||
+                 get(/timestamp[^\n]*:\s*([^\n]+)/i);
+
+    return { name, ua, platform, screen, lang, tz, lat, lng, acc, time };
+  }
+
+  function applyParse(raw) {
+    const p = parseTelegramText(raw);
+    $('fName').value = p.name;
+    $('fTime').value = p.time;
+    $('fLat').value = p.lat;
+    $('fLng').value = p.lng;
+    $('fAcc').value = p.acc;
+    $('fPlatform').value = p.platform;
+    $('fScreen').value = p.screen;
+    $('fLang').value = p.lang;
+    $('fTz').value = p.tz;
+    $('fUA').value = p.ua;
+  }
+
+  $('rawText').addEventListener('input', (e) => applyParse(e.target.value));
+  $('rawText').addEventListener('paste', (e) => {
+    setTimeout(() => applyParse($('rawText').value), 50);
+  });
+
+  // ---------- Image handling (paste, drag, file) ----------
+  function compressImage(fileOrBlob) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const url = URL.createObjectURL(fileOrBlob);
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        const max = 1024;
+        if (Math.max(w, h) > max) {
+          const s = max / Math.max(w, h);
+          w = Math.round(w * s); h = Math.round(h * s);
+        }
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL('image/jpeg', 0.8));
+      };
+      img.onerror = (err) => { URL.revokeObjectURL(url); reject(err); };
+      img.src = url;
+    });
+  }
+
+  async function setPhotoFromBlob(blob) {
+    try {
+      photoDataUrl = await compressImage(blob);
+      $('photoImg').src = photoDataUrl;
+      $('photoPreview').style.display = 'block';
+    } catch (err) {
+      alert('Gagal membaca gambar: ' + err.message);
+    }
+  }
+
+  // Paste gambar di mana saja di halaman
+  window.addEventListener('paste', (e) => {
+    const items = e.clipboardData && e.clipboardData.items;
+    if (!items) return;
+    for (const it of items) {
+      if (it.type && it.type.startsWith('image/')) {
+        const file = it.getAsFile();
+        if (file) setPhotoFromBlob(file);
+      }
+    }
+  });
+
+  // Klik drop zone
+  $('dropZone').addEventListener('click', () => $('fileInput').click());
+  $('fileInput').addEventListener('change', (e) => {
+    const f = e.target.files[0];
+    if (f) setPhotoFromBlob(f);
+  });
+
+  // Drag & drop
+  const dz = $('dropZone');
+  dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('dragover'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+  dz.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dz.classList.remove('dragover');
+    const f = e.dataTransfer.files[0];
+    if (f && f.type.startsWith('image/')) setPhotoFromBlob(f);
+  });
+
+  // ---------- Save ----------
+  function showStatus(msg, ok) {
+    const box = $('statusBox');
+    box.textContent = msg;
+    box.className = 'status ' + (ok ? 'ok' : 'err');
+  }
+
+  $('saveBtn').addEventListener('click', async () => {
+    const secret = $('secretInput').value.trim();
+    if (!secret) return showStatus('Secret wajib diisi.', false);
+
+    const userName = $('fName').value.trim();
+    if (!userName) return showStatus('Nama tidak boleh kosong.', false);
+
+    const lat = parseFloat($('fLat').value);
+    const lng = parseFloat($('fLng').value);
+    const acc = parseFloat($('fAcc').value);
+
+    const payload = {
+      userName,
+      photo: photoDataUrl || null,
+      createdAt: $('fTime').value.trim() || null,
+      location: (!isNaN(lat) && !isNaN(lng)) ? {
+        latitude: lat,
+        longitude: lng,
+        accuracy: isNaN(acc) ? null : acc
+      } : null,
+      deviceInfo: {
+        userAgent: $('fUA').value.trim(),
+        platform: $('fPlatform').value.trim(),
+        screenSize: $('fScreen').value.trim(),
+        language: $('fLang').value.trim(),
+        timezone: $('fTz').value.trim(),
+        timestamp: $('fTime').value.trim()
+      }
+    };
+
+    const btn = $('saveBtn');
+    btn.disabled = true; btn.textContent = 'Menyimpan...';
+
+    try {
+      const res = await fetch('/api/import', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Bot-Secret': secret
+        },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) throw new Error(data.error || ('HTTP ' + res.status));
+
+      showStatus('✅ Berhasil disimpan! ID: ' + data.id, true);
+
+      // Reset untuk import berikutnya
+      $('rawText').value = '';
+      photoDataUrl = null;
+      $('photoPreview').style.display = 'none';
+      ['fName','fTime','fLat','fLng','fAcc','fPlatform','fScreen','fLang','fTz','fUA']
+        .forEach(id => $(id).value = '');
+    } catch (err) {
+      showStatus('❌ Gagal: ' + err.message, false);
+    } finally {
+      btn.disabled = false; btn.textContent = '💾 Simpan ke Database';
+    }
+  });
+})();
+</script>
+</body>
+</html>
