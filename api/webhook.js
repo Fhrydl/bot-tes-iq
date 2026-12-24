@@ -1,91 +1,72 @@
-const { createClient } = require('@supabase/supabase-js');
+const { sendMessage } = require('../lib/telegram');
+const { listSubmissions } = require('../lib/supabase');
 
-const BOT_TOKEN = process.env.BOT_TOKEN;
-const SUPABASE_URL = process.env.SUPABASE_URL;
-const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_KEY;
-const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET;
+const BOT_SECRET = process.env.WEBHOOK_SECRET || 'rahasiaku123';
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
-
-function parseText(text) {
-  const grab = (re) => {
-    const m = text.match(re);
-    return m ? m[1].trim() : '';
-  };
-  return {
-    nama: grab(/NAMA LENGKAP:\s*\n?\s*([^\n]+)/i),
-    platform: grab(/Platform:\s*([^\n]+)/i),
-    layar: grab(/Layar:\s*([^\n]+)/i),
-    bahasa: grab(/Bahasa:\s*([^\n]+)/i),
-    timezone: grab(/Zona Waktu:\s*([^\n]+)/i),
-    user_agent: grab(/PERANGKAT:\s*\n?\s*(Mozilla\/[^\n]+)/i),
-    lat: grab(/Lat:\s*([-\d.]+)/i),
-    lng: grab(/Lng:\s*([-\d.]+)/i),
-    akurasi_m: grab(/Akurasi:\s*([\d.]+)/i),
-    maps_url: grab(/(https:\/\/maps\.google\.com\/\?q=[^\s]+)/i),
-    waktu_pengujian: grab(/WAKTU PENGUJIAN:\s*\n?\s*([^\n]+)/i),
-  };
-}
-
-async function downloadPhoto(fileId) {
-  const getFileRes = await fetch(
-    `https://api.telegram.org/bot${BOT_TOKEN}/getFile?file_id=${fileId}`
-  );
-  const getFileData = await getFileRes.json();
-  if (!getFileData.ok) throw new Error('getFile gagal');
-
-  const filePath = getFileData.result.file_path;
-  const fileRes = await fetch(
-    `https://api.telegram.org/file/bot${BOT_TOKEN}/${filePath}`
-  );
-  const buffer = Buffer.from(await fileRes.arrayBuffer());
-
-  const fileName = `foto_${Date.now()}_${fileId}.jpg`;
-  const { error } = await supabase.storage
-    .from('foto')
-    .upload(fileName, buffer, { contentType: 'image/jpeg' });
-  if (error) throw error;
-
-  const { data } = supabase.storage.from('foto').getPublicUrl(fileName);
-  return data.publicUrl;
+function escapeHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
 }
 
 module.exports = async (req, res) => {
-  if (req.method !== 'POST') return res.status(405).send('Method Not Allowed');
+  if (req.method !== 'POST') return res.status(405).end();
 
-  if (
-    WEBHOOK_SECRET &&
-    req.headers['x-telegram-bot-api-secret-token'] !== WEBHOOK_SECRET
-  ) {
-    return res.status(403).send('Forbidden');
+  // Telegram mengirim secret token di header ini
+  if (req.headers['x-telegram-bot-api-secret-token'] !== BOT_SECRET) {
+    return res.status(401).end();
   }
 
-  const update = req.body;
-  const msg = update.message || update.edited_message || {};
-  const text = msg.caption || msg.text || '';
-  const photos = msg.photo || [];
-  const chatId = msg.chat?.id;
+  const update = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
+  const message = update?.message;
+  if (!message) return res.status(200).end();
 
-  if (!text && photos.length === 0) return res.status(200).send('OK');
-
-  const parsed = parseText(text);
-  let fotoUrl = null;
+  const chatId = message.chat.id;
+  const text = (message.text || '').trim();
 
   try {
-    if (photos.length > 0) {
-      const fileId = photos[photos.length - 1].file_id;
-      fotoUrl = await downloadPhoto(fileId);
+    if (text === '/start' || text === '/help') {
+      await sendMessage(chatId,
+        `👋 <b>Bot Tes IQ</b>\n\n` +
+        `Perintah:\n` +
+        `/data - 10 data terbaru\n` +
+        `/stats - statistik singkat`
+      );
+    } else if (text === '/data') {
+      const r = await listSubmissions(10);
+      if (!r.ok) throw new Error('Supabase error');
+      const rows = r.data || [];
+      if (!rows.length) {
+        await sendMessage(chatId, 'Belum ada data.');
+      } else {
+        let out = `📋 <b>10 Data Terbaru</b>\n\n`;
+        rows.forEach((row, i) => {
+          out += `${i + 1}. <b>${escapeHtml(row.user_name)}</b>\n`;
+          out += `   IQ: ${row.quiz_iq ?? '-'} | Benar: ${row.quiz_score ?? '-'}/${row.quiz_total ?? '-'} | Paket: ${row.quiz_package ?? '-'}\n`;
+          out += `   ${new Date(row.created_at).toLocaleString('id-ID')}\n`;
+          if (row.latitude && row.longitude) {
+            out += `   📍 https://maps.google.com/?q=${row.latitude},${row.longitude}\n`;
+          }
+          out += `\n`;
+        });
+        await sendMessage(chatId, out.trim());
+      }
+    } else if (text === '/stats') {
+      const r = await listSubmissions(200);
+      const rows = r.data || [];
+      const total = rows.length;
+      const withIq = rows.filter(x => x.quiz_iq != null);
+      const avgIq = withIq.length
+        ? Math.round(withIq.reduce((a, b) => a + b.quiz_iq, 0) / withIq.length)
+        : 0;
+      await sendMessage(chatId,
+        `📊 <b>Statistik</b>\n\nTotal: ${total}\nSelesai kuis: ${withIq.length}\nRata-rata IQ: ${avgIq}`
+      );
     }
-
-    await supabase.from('tes_iq').insert({
-      ...parsed,
-      foto_url: fotoUrl,
-      chat_id: chatId,
-    });
-
-    return res.status(200).send('OK');
   } catch (err) {
-    console.error(err);
-    return res.status(500).send('Error');
+    console.error('Webhook error:', err);
+    await sendMessage(chatId, `⚠️ Error: ${escapeHtml(err.message)}`).catch(() => {});
   }
+
+  return res.status(200).end();
 };
