@@ -3,647 +3,349 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bot Tes IQ — Dashboard</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
+<title>Import Data Lama — Bot Tes IQ</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
-    --cyan: #85d3df;
-    --yellow: #f5a623;
-    --dark: #1e1e1e;
-    --light: #f5f7f8;
-    --muted: #5b6472;
-    --ok: #2ecc71;
-    --err: #e74c3c;
+    --cyan: #85d3df; --yellow: #f5a623; --dark: #1e1e1e;
+    --light: #f5f7f8; --muted: #5b6472; --ok: #2ecc71; --err: #e74c3c;
   }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: var(--cyan);
-    color: var(--dark);
-    min-height: 100vh;
-    padding: 24px;
-    background-image:
-      radial-gradient(circle, rgba(30,30,30,0.08) 1px, transparent 1px);
+    background: var(--cyan); color: var(--dark);
+    padding: 24px; min-height: 100vh;
+    background-image: radial-gradient(circle, rgba(30,30,30,0.08) 1px, transparent 1px);
     background-size: 24px 24px;
   }
-  .container { max-width: 1200px; margin: 0 auto; }
-
-  /* Header */
-  header {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    margin-bottom: 24px;
-  }
+  .container { max-width: 900px; margin: 0 auto; }
+  header { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
   .logo {
-    width: 64px; height: 64px;
-    background: var(--yellow);
-    border: 4px solid var(--dark);
-    border-radius: 14px;
+    width: 56px; height: 56px; background: var(--yellow);
+    border: 4px solid var(--dark); border-radius: 14px;
     display: flex; align-items: center; justify-content: center;
-    font-size: 32px;
-    box-shadow: 6px 6px 0 var(--dark);
+    font-size: 28px; box-shadow: 5px 5px 0 var(--dark);
   }
-  h1 { font-size: 28px; font-weight: 800; }
-  .subtitle { color: var(--muted); font-size: 14px; margin-top: 2px; }
-
-  /* Cards */
+  h1 { font-size: 24px; font-weight: 800; }
   .card {
-    background: var(--light);
-    border: 4px solid var(--dark);
-    border-radius: 16px;
-    padding: 20px;
-    box-shadow: 6px 6px 0 var(--dark);
-    margin-bottom: 20px;
+    background: var(--light); border: 4px solid var(--dark);
+    border-radius: 16px; padding: 20px;
+    box-shadow: 6px 6px 0 var(--dark); margin-bottom: 18px;
   }
-
-  /* Status */
-  .status-row {
-    display: flex; align-items: center; gap: 12px;
-    margin-bottom: 12px;
+  label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; }
+  textarea, input[type="text"], input[type="number"] {
+    width: 100%; padding: 10px 12px;
+    border: 3px solid var(--dark); border-radius: 10px;
+    font-size: 14px; font-family: inherit; background: #fff;
   }
-  .dot {
-    width: 12px; height: 12px; border-radius: 50%;
-    background: var(--muted);
-    animation: pulse 1.5s infinite;
-  }
-  .dot.ok { background: var(--ok); animation: none; box-shadow: 0 0 8px var(--ok); }
-  .dot.err { background: var(--err); animation: none; }
-  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
-
-  /* Login form */
-  .login-row {
-    display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
-  }
-  input[type="password"], input[type="text"] {
-    flex: 1; min-width: 200px;
-    padding: 12px 16px;
-    border: 3px solid var(--dark);
-    border-radius: 10px;
-    font-size: 15px;
-    background: #fff;
-    font-family: inherit;
-  }
-  input:focus { outline: none; border-color: var(--yellow); }
-
+  textarea { min-height: 180px; resize: vertical; font-family: monospace; font-size: 13px; }
+  input:focus, textarea:focus { outline: none; border-color: var(--yellow); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 600px) { .grid2 { grid-template-columns: 1fr; } }
   button {
-    padding: 12px 22px;
-    border: 3px solid var(--dark);
-    border-radius: 10px;
-    background: var(--yellow);
-    font-weight: 700;
-    font-size: 15px;
-    cursor: pointer;
-    font-family: inherit;
-    transition: transform .1s, box-shadow .1s;
-    box-shadow: 4px 4px 0 var(--dark);
+    padding: 12px 20px; border: 3px solid var(--dark); border-radius: 10px;
+    background: var(--yellow); font-weight: 700; font-size: 15px;
+    cursor: pointer; font-family: inherit; box-shadow: 4px 4px 0 var(--dark);
   }
-  button:hover { transform: translate(-1px,-1px); box-shadow: 5px 5px 0 var(--dark); }
   button:active { transform: translate(2px,2px); box-shadow: 2px 2px 0 var(--dark); }
-  button:disabled { opacity: .5; cursor: not-allowed; }
   button.secondary { background: #fff; }
-
-  /* Stats grid */
-  .stats-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 12px;
-    margin-bottom: 20px;
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .drop-zone {
+    border: 3px dashed var(--dark); border-radius: 12px;
+    padding: 24px; text-align: center; background: #fff; cursor: pointer;
   }
-  .stat {
-    background: #fff;
-    border: 3px solid var(--dark);
-    border-radius: 12px;
-    padding: 16px;
-    box-shadow: 4px 4px 0 var(--dark);
+  .drop-zone.dragover { background: #e6f7fa; border-color: var(--yellow); }
+  .photo-preview {
+    margin-top: 12px; border: 3px solid var(--dark); border-radius: 12px;
+    overflow: hidden; max-width: 320px; display: none;
   }
-  .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
-  .stat-value { font-size: 28px; font-weight: 800; margin-top: 4px; }
-
-  /* Table */
-  .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th {
-    background: var(--dark);
-    color: var(--yellow);
-    padding: 12px;
-    text-align: left;
-    font-weight: 700;
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: .5px;
-  }
-  th:first-child { border-radius: 10px 0 0 0; }
-  th:last-child { border-radius: 0 10px 0 0; }
-  td {
-    padding: 12px;
-    border-bottom: 2px solid #ddd;
-    vertical-align: middle;
-  }
-  tr { cursor: pointer; transition: background .1s; }
-  tr:hover { background: rgba(133,211,223,0.15); }
-  tr:last-child td { border-bottom: none; }
-
-  .name { font-weight: 700; }
-  .iq-badge {
-    display: inline-block;
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-weight: 800;
-    font-size: 13px;
-    border: 2px solid var(--dark);
-  }
-  .iq-high { background: var(--ok); color: #fff; }
-  .iq-mid { background: var(--yellow); color: var(--dark); }
-  .iq-low { background: #fff; color: var(--muted); }
-
-  /* Empty state */
-  .empty {
-    text-align: center; padding: 48px 20px; color: var(--muted);
-  }
-  .empty-icon { font-size: 48px; margin-bottom: 8px; }
-
-  /* Modal */
-  .modal {
-    position: fixed; inset: 0;
-    background: rgba(0,0,0,.6);
-    display: none; align-items: center; justify-content: center;
-    padding: 20px; z-index: 1000;
-  }
-  .modal.show { display: flex; }
-  .modal-box {
-    background: var(--light);
-    border: 4px solid var(--dark);
-    border-radius: 16px;
-    max-width: 720px;
-    width: 100%;
-    max-height: 90vh;
-    overflow-y: auto;
-    box-shadow: 10px 10px 0 var(--dark);
-  }
-  .modal-header {
-    background: var(--dark);
-    color: var(--yellow);
-    padding: 16px 20px;
-    display: flex; justify-content: space-between; align-items: center;
-    position: sticky; top: 0; z-index: 10;
-  }
-  .modal-header h3 { font-size: 18px; }
-  .close-btn {
-    background: transparent; border: 2px solid var(--yellow);
-    color: var(--yellow); padding: 4px 12px; font-size: 18px;
-    box-shadow: none; border-radius: 8px;
-  }
-  .close-btn:hover { background: var(--yellow); color: var(--dark); }
-  .modal-body { padding: 20px; }
-  .detail-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 16px;
-    margin-bottom: 20px;
-  }
-  .detail-item label {
-    display: block; font-size: 11px; font-weight: 700;
-    color: var(--muted); text-transform: uppercase; margin-bottom: 4px;
-  }
-  .detail-item .value { font-size: 15px; word-break: break-word; }
-  .photo-box {
-    margin: 16px 0;
-    border: 3px solid var(--dark);
-    border-radius: 12px;
-    overflow: hidden;
-    background: #fff;
-    max-width: 100%;
-  }
-  .photo-box img { display: block; width: 100%; height: auto; }
-
-  .badge-wa {
-    display: inline-block;
-    background: var(--ok); color: #fff;
-    padding: 4px 10px; border-radius: 6px;
-    font-size: 12px; font-weight: 700;
-  }
-  .badge-no {
-    display: inline-block;
-    background: #ddd; color: var(--muted);
-    padding: 4px 10px; border-radius: 6px;
-    font-size: 12px; font-weight: 700;
-  }
-
-  /* Footer */
-  footer {
-    text-align: center; color: var(--dark);
-    font-size: 13px; margin-top: 32px; opacity: .7;
-  }
-  footer a { color: var(--dark); font-weight: 700; }
+  .photo-preview img { display: block; width: 100%; height: auto; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .status { padding: 12px 16px; border-radius: 10px; font-weight: 600; margin-top: 12px; display: none; }
+  .status.ok { background: #d4f8e1; color: #1a7f37; border: 2px solid var(--ok); display: block; }
+  .status.err { background: #fde8e8; color: #b42318; border: 2px solid var(--err); display: block; }
 </style>
 </head>
 <body>
 <div class="container">
 
   <header>
-    <div class="logo">🤖</div>
+    <div class="logo">📥</div>
     <div>
-      <h1>Bot Tes IQ</h1>
-      <div class="subtitle">Dashboard penerima data dari tes-iq-online.vercel.app</div>
+      <h1>Import Data Lama</h1>
+      <div style="font-size:13px;color:var(--muted)">Copy-paste pesan Telegram + foto → masuk ke database</div>
     </div>
   </header>
 
-  <!-- Status -->
+  <!-- Secret -->
   <div class="card">
-    <div class="status-row">
-      <span class="dot" id="statusDot"></span>
-      <strong id="statusText">Memeriksa status server...</strong>
-    </div>
-    <div style="font-size:13px;color:var(--muted)" id="statusDetail"></div>
+    <label>Secret</label>
+    <input type="password" id="secretInput" placeholder="WEBHOOK_SECRET...">
+    <div class="hint">Otomatis terisi jika kamu sudah login di dashboard sebelumnya.</div>
   </div>
 
-  <!-- Login -->
-  <div class="card" id="loginCard">
-    <div style="margin-bottom:12px;font-weight:700">🔐 Masukkan secret untuk melihat data</div>
-    <div class="login-row">
-      <input type="password" id="secretInput" placeholder="WEBHOOK_SECRET..." autocomplete="off">
-      <button id="loginBtn">Masuk</button>
-    </div>
-    <div style="font-size:12px;color:var(--muted);margin-top:8px">
-      Secret tersimpan di localStorage browser. Tidak pernah dikirim ke pihak ketiga.
-    </div>
+  <!-- Teks Telegram -->
+  <div class="card">
+    <label>1. Copy-paste teks pesan Telegram</label>
+    <textarea id="rawText" placeholder="📸 DATA PENGUJIAN TES IQ&#10;━━━━━━━━━━━━━━━━━━━━━&#10;..."></textarea>
+    <div class="hint">Field akan terisi otomatis saat teks di-paste/diketik.</div>
   </div>
 
-  <!-- Dashboard -->
-  <div id="dashboard" style="display:none">
-
-    <!-- Stats -->
-    <div class="stats-grid">
-      <div class="stat">
-        <div class="stat-label">Total Data</div>
-        <div class="stat-value" id="statTotal">–</div>
-      </div>
-      <div class="stat">
-        <div class="stat-label">Selesai Kuis</div>
-        <div class="stat-value" id="statDone">–</div>
-      </div>
-      <div class="stat">
-        <div class="stat-label">Rata-rata IQ</div>
-        <div class="stat-value" id="statAvgIq">–</div>
-      </div>
-      <div class="stat">
-        <div class="stat-label">IQ Tertinggi</div>
-        <div class="stat-value" id="statMaxIq">–</div>
-      </div>
+  <!-- Foto -->
+  <div class="card">
+    <label>2. Foto dari Telegram (paste Ctrl+V di sini, atau klik untuk pilih file)</label>
+    <div class="drop-zone" id="dropZone">
+      📋 Klik di sini atau tekan <b>Ctrl+V</b> untuk paste gambar dari clipboard<br>
+      <span style="font-size:12px;color:var(--muted)">atau drag & drop file gambar</span>
+      <input type="file" id="fileInput" accept="image/*" style="display:none">
     </div>
-
-    <!-- Table -->
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
-        <h2 style="font-size:18px">📋 Data Terbaru</h2>
-        <button class="secondary" id="refreshBtn">🔄 Refresh</button>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Waktu</th>
-              <th>Nama</th>
-              <th>IQ</th>
-              <th>Benar</th>
-              <th>Paket</th>
-              <th>Lokasi</th>
-            </tr>
-          </thead>
-          <tbody id="dataBody">
-            <tr><td colspan="6" class="empty">Memuat data...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <div style="text-align:right">
-      <button class="secondary" id="logoutBtn">🚪 Logout</button>
+    <div class="photo-preview" id="photoPreview">
+      <img id="photoImg" alt="Preview">
     </div>
   </div>
 
-  <footer>
-    Bot Tes IQ · Powered by <a href="https://vercel.com" target="_blank">Vercel</a> +
-    <a href="https://supabase.com" target="_blank">Supabase</a>
-  </footer>
-
-</div>
-
-<!-- Modal detail -->
-<div class="modal" id="detailModal">
-  <div class="modal-box">
-    <div class="modal-header">
-      <h3 id="modalTitle">Detail</h3>
-      <button class="close-btn" id="modalClose">✕</button>
+  <!-- Hasil parse -->
+  <div class="card">
+    <label>3. Cek & edit data (terisi otomatis)</label>
+    <div class="grid2">
+      <div>
+        <label>Nama</label>
+        <input type="text" id="fName" placeholder="Nama lengkap">
+      </div>
+      <div>
+        <label>Waktu Pengujian (ISO / teks bebas)</label>
+        <input type="text" id="fTime" placeholder="2026-12-24T03:58:55.224Z">
+      </div>
+      <div>
+        <label>Latitude</label>
+        <input type="text" id="fLat" placeholder="5.1717485">
+      </div>
+      <div>
+        <label>Longitude</label>
+        <input type="text" id="fLng" placeholder="97.1321717">
+      </div>
+      <div>
+        <label>Akurasi (meter)</label>
+        <input type="text" id="fAcc" placeholder="12.13">
+      </div>
+      <div>
+        <label>Platform</label>
+        <input type="text" id="fPlatform" placeholder="Linux armv81">
+      </div>
+      <div>
+        <label>Layar</label>
+        <input type="text" id="fScreen" placeholder="360x800">
+      </div>
+      <div>
+        <label>Bahasa</label>
+        <input type="text" id="fLang" placeholder="id-ID">
+      </div>
+      <div>
+        <label>Zona Waktu</label>
+        <input type="text" id="fTz" placeholder="Asia/Jakarta">
+      </div>
+      <div>
+        <label>User Agent</label>
+        <input type="text" id="fUA" placeholder="Mozilla/5.0 ...">
+      </div>
     </div>
-    <div class="modal-body" id="modalBody"></div>
   </div>
+
+  <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+    <button id="saveBtn">💾 Simpan ke Database</button>
+    <button class="secondary" onclick="location.href='/'">← Kembali ke Dashboard</button>
+  </div>
+  <div class="status" id="statusBox"></div>
+
 </div>
 
 <script>
 (function () {
   'use strict';
-
   const $ = (id) => document.getElementById(id);
   const STORAGE_KEY = 'bot_tes_iq_secret';
-  let currentData = [];
+  let photoDataUrl = null;
 
-  // -------- Helper --------
-  function escapeHtml(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[c]));
-  }
-
-  function formatDate(iso) {
-    if (!iso) return '-';
-    const d = new Date(iso);
-    return d.toLocaleString('id-ID', {
-      day: '2-digit', month: 'short', year: 'numeric',
-      hour: '2-digit', minute: '2-digit'
-    });
-  }
-
-  function iqClass(iq) {
-    if (iq == null) return 'iq-low';
-    if (iq >= 110) return 'iq-high';
-    if (iq >= 90) return 'iq-mid';
-    return 'iq-low';
-  }
-
-  // -------- Health check --------
-  async function checkHealth() {
-    const dot = $('statusDot');
-    const text = $('statusText');
-    const detail = $('statusDetail');
-    try {
-      const res = await fetch('/api/health', { cache: 'no-store' });
-      const data = await res.json();
-      if (res.ok && data.ok) {
-        dot.className = 'dot ok';
-        text.textContent = 'Server online';
-        detail.textContent = `Service: ${data.service} · ${formatDate(data.timestamp)}`;
-      } else {
-        throw new Error('Bad response');
-      }
-    } catch (err) {
-      dot.className = 'dot err';
-      text.textContent = 'Server tidak dapat dihubungi';
-      detail.textContent = err.message || 'Cek koneksi atau log Vercel';
-    }
-  }
-
-  // -------- Login / logout --------
-  function showLogin() {
-    $('loginCard').style.display = '';
-    $('dashboard').style.display = 'none';
-  }
-  function showDashboard() {
-    $('loginCard').style.display = 'none';
-    $('dashboard').style.display = '';
-    loadData();
-  }
-
-  function logout() {
-    localStorage.removeItem(STORAGE_KEY);
-    currentData = [];
-    showLogin();
-  }
-
-  async function attemptLogin() {
-    const secret = $('secretInput').value.trim();
-    if (!secret) {
-      alert('Secret tidak boleh kosong.');
-      return;
-    }
-    const btn = $('loginBtn');
-    btn.disabled = true;
-    btn.textContent = 'Memverifikasi...';
-
-    try {
-      const res = await fetch(`/api/data?secret=${encodeURIComponent(secret)}&limit=1`, { cache: 'no-store' });
-      if (res.status === 401) {
-        alert('Secret salah.');
-        return;
-      }
-      if (!res.ok) {
-        const txt = await res.text();
-        alert('Gagal: ' + (txt || res.status));
-        return;
-      }
-      localStorage.setItem(STORAGE_KEY, secret);
-      showDashboard();
-    } catch (err) {
-      alert('Error: ' + err.message);
-    } finally {
-      btn.disabled = false;
-      btn.textContent = 'Masuk';
-    }
-  }
-
-  // -------- Load data --------
-  async function loadData() {
-    const secret = localStorage.getItem(STORAGE_KEY);
-    if (!secret) { showLogin(); return; }
-
-    const tbody = $('dataBody');
-    tbody.innerHTML = '<tr><td colspan="6" class="empty">Memuat data...</td></tr>';
-
-    try {
-      const res = await fetch(`/api/data?secret=${encodeURIComponent(secret)}&limit=100`, { cache: 'no-store' });
-      if (res.status === 401) {
-        alert('Sesi berakhir. Silakan login ulang.');
-        logout();
-        return;
-      }
-      const payload = await res.json();
-      // Api mengembalikan { ok, status, data } dari supabaseFetch
-      // tapi data.js mengembalikan r langsung dari supabaseFetch:
-      // { ok, status, data: [rows] }
-      const rows = Array.isArray(payload.data) ? payload.data
-                 : Array.isArray(payload) ? payload
-                 : [];
-      currentData = rows;
-      renderStats(rows);
-      renderTable(rows);
-    } catch (err) {
-      tbody.innerHTML = `<tr><td colspan="6" class="empty">
-        <div class="empty-icon">⚠️</div>
-        Gagal memuat: ${escapeHtml(err.message)}
-      </td></tr>`;
-    }
-  }
-
-  // -------- Stats --------
-  function renderStats(rows) {
-    const total = rows.length;
-    const done = rows.filter(r => r.quiz_iq != null).length;
-    const iqs = rows.filter(r => r.quiz_iq != null).map(r => r.quiz_iq);
-    const avg = iqs.length ? Math.round(iqs.reduce((a,b)=>a+b,0) / iqs.length) : 0;
-    const max = iqs.length ? Math.max(...iqs) : 0;
-
-    $('statTotal').textContent = total;
-    $('statDone').textContent = done;
-    $('statAvgIq').textContent = avg || '–';
-    $('statMaxIq').textContent = max || '–';
-  }
-
-  // -------- Table --------
-  function renderTable(rows) {
-    const tbody = $('dataBody');
-    if (!rows.length) {
-      tbody.innerHTML = `<tr><td colspan="6" class="empty">
-        <div class="empty-icon">📭</div>
-        Belum ada data masuk.
-      </td></tr>`;
-      return;
-    }
-
-    tbody.innerHTML = '';
-    rows.forEach((row, idx) => {
-      const tr = document.createElement('tr');
-      const iq = row.quiz_iq;
-      const correct = (row.quiz_score != null && row.quiz_total != null)
-        ? `${row.quiz_score}/${row.quiz_total}`
-        : '–';
-      const loc = (row.latitude && row.longitude)
-        ? `<a href="https://maps.google.com/?q=${row.latitude},${row.longitude}" target="_blank" rel="noopener" onclick="event.stopPropagation()">📍 Lihat</a>`
-        : '–';
-
-      tr.innerHTML = `
-        <td>${escapeHtml(formatDate(row.created_at))}</td>
-        <td class="name">${escapeHtml(row.user_name || 'Tanpa nama')}</td>
-        <td>${iq != null ? `<span class="iq-badge ${iqClass(iq)}">${iq}</span>` : '–'}</td>
-        <td>${escapeHtml(correct)}</td>
-        <td>${row.quiz_package != null ? 'Paket ' + escapeHtml(row.quiz_package) : '–'}</td>
-        <td>${loc}</td>
-      `;
-      tr.addEventListener('click', () => openDetail(row));
-      tbody.appendChild(tr);
-    });
-  }
-
-  // -------- Detail modal --------
-  function openDetail(row) {
-    $('modalTitle').textContent = row.user_name || 'Detail Data';
-    const body = $('modalBody');
-    const dev = row.device_info || {};
-    const hasPhoto = !!row.photo_base64;
-    const answers = Array.isArray(row.answers) ? row.answers : [];
-
-    body.innerHTML = `
-      <div class="detail-grid">
-        <div class="detail-item">
-          <label>Nama</label>
-          <div class="value"><strong>${escapeHtml(row.user_name || '–')}</strong></div>
-        </div>
-        <div class="detail-item">
-          <label>Waktu</label>
-          <div class="value">${escapeHtml(formatDate(row.created_at))}</div>
-        </div>
-        <div class="detail-item">
-          <label>ID</label>
-          <div class="value" style="font-family:monospace;font-size:12px">${escapeHtml(row.id)}</div>
-        </div>
-        <div class="detail-item">
-          <label>Skor IQ</label>
-          <div class="value">${row.quiz_iq != null ? `<span class="iq-badge ${iqClass(row.quiz_iq)}">${row.quiz_iq}</span> · ${escapeHtml(row.quiz_category || '')}` : '–'}</div>
-        </div>
-        <div class="detail-item">
-          <label>Benar</label>
-          <div class="value">${row.quiz_score != null ? `${row.quiz_score}/${row.quiz_total}` : '–'}</div>
-        </div>
-        <div class="detail-item">
-          <label>Paket</label>
-          <div class="value">${row.quiz_package != null ? 'Paket ' + row.quiz_package : '–'}</div>
-        </div>
-      </div>
-
-      ${hasPhoto ? `
-        <div style="margin-bottom:16px">
-          <label style="display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:6px">📸 Foto Kamera</label>
-          <div class="photo-box"><img src="${row.photo_base64}" alt="Foto"></div>
-        </div>
-      ` : '<div style="margin-bottom:16px"><span class="badge-no">📷 Tidak ada foto</span></div>'}
-
-      <div class="detail-grid">
-        <div class="detail-item">
-          <label>Latitude</label>
-          <div class="value">${row.latitude != null ? row.latitude : '–'}</div>
-        </div>
-        <div class="detail-item">
-          <label>Longitude</label>
-          <div class="value">${row.longitude != null ? row.longitude : '–'}</div>
-        </div>
-        <div class="detail-item">
-          <label>Akurasi</label>
-          <div class="value">${row.accuracy != null ? row.accuracy + ' m' : '–'}</div>
-        </div>
-        <div class="detail-item">
-          <label>Google Maps</label>
-          <div class="value">
-            ${row.latitude && row.longitude
-              ? `<a href="https://maps.google.com/?q=${row.latitude},${row.longitude}" target="_blank" rel="noopener">🗺️ Buka peta</a>`
-              : '–'}
-          </div>
-        </div>
-      </div>
-
-      ${dev.userAgent ? `
-        <div style="margin-bottom:16px">
-          <label style="display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:6px">📱 Perangkat</label>
-          <div style="background:#fff;border:2px solid #ddd;border-radius:8px;padding:12px;font-size:13px;font-family:monospace;word-break:break-all">
-            <div><strong>UA:</strong> ${escapeHtml(dev.userAgent)}</div>
-            <div><strong>Platform:</strong> ${escapeHtml(dev.platform)}</div>
-            <div><strong>Layar:</strong> ${escapeHtml(dev.screenSize)}</div>
-            <div><strong>Bahasa:</strong> ${escapeHtml(dev.language)}</div>
-            <div><strong>Zona:</strong> ${escapeHtml(dev.timezone)}</div>
-          </div>
-        </div>
-      ` : ''}
-
-      ${answers.length ? `
-        <div>
-          <label style="display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:6px">📝 Jawaban (${answers.length})</label>
-          <div style="background:#fff;border:2px solid #ddd;border-radius:8px;padding:12px;font-size:13px;font-family:monospace">
-            ${answers.map((a, i) => `<div>Soal ${i + 1}: pilihan ${String.fromCharCode(65 + a)}</div>`).join('')}
-          </div>
-        </div>
-      ` : ''}
-    `;
-
-    $('detailModal').classList.add('show');
-  }
-
-  function closeModal() {
-    $('detailModal').classList.remove('show');
-  }
-
-  // -------- Events --------
-  $('loginBtn').addEventListener('click', attemptLogin);
-  $('secretInput').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') attemptLogin();
-  });
-  $('refreshBtn').addEventListener('click', loadData);
-  $('logoutBtn').addEventListener('click', logout);
-  $('modalClose').addEventListener('click', closeModal);
-  $('detailModal').addEventListener('click', (e) => {
-    if (e.target.id === 'detailModal') closeModal();
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeModal();
-  });
-
-  // -------- Auto init --------
-  checkHealth();
+  // Prefill secret
   const saved = localStorage.getItem(STORAGE_KEY);
-  if (saved) {
-    $('secretInput').value = saved;
-    showDashboard();
-  } else {
-    showLogin();
+  if (saved) $('secretInput').value = saved;
+
+  // ---------- Parser teks Telegram ----------
+  function parseTelegramText(raw) {
+    const text = raw.replace(/\r\n/g, '\n');
+    const get = (re) => { const m = text.match(re); return m ? m[1].trim() : ''; };
+
+    const name = get(/(?:NAMA LENGKAP|NAMA):\s*\n([^\n]+)/i) ||
+                 get(/👤[^\n]*NAMA[^\n]*:\s*([^\n]+)/i);
+
+    // UA ada di antara "PERANGKAT:" dan "Platform:"
+    let ua = '';
+    const uaMatch = text.match(/(?:PERANGKAT|DEVICE):\s*\n([\s\S]*?)\nPlatform:/i);
+    if (uaMatch) ua = uaMatch[1].replace(/\n/g, ' ').trim();
+
+    const platform = get(/Platform:\s*([^\n]+)/i);
+    const screen   = get(/Layar:\s*([^\n]+)/i);
+    const lang     = get(/Bahasa:\s*([^\n]+)/i);
+    const tz       = get(/Zona Waktu:\s*([^\n]+)/i);
+
+    const latLngMatch = text.match(/Lat:\s*([-\d.]+)\s*,\s*Lng:\s*([-\d.]+)/i);
+    const lat = latLngMatch ? latLngMatch[1] : '';
+    const lng = latLngMatch ? latLngMatch[2] : '';
+
+    const acc = get(/Akurasi:\s*([\d.]+)/i);
+    const time = get(/WAKTU PENGUJIAN:\s*\n?([^\n]+)/i) ||
+                 get(/timestamp[^\n]*:\s*([^\n]+)/i);
+
+    return { name, ua, platform, screen, lang, tz, lat, lng, acc, time };
   }
+
+  function applyParse(raw) {
+    const p = parseTelegramText(raw);
+    $('fName').value = p.name;
+    $('fTime').value = p.time;
+    $('fLat').value = p.lat;
+    $('fLng').value = p.lng;
+    $('fAcc').value = p.acc;
+    $('fPlatform').value = p.platform;
+    $('fScreen').value = p.screen;
+    $('fLang').value = p.lang;
+    $('fTz').value = p.tz;
+    $('fUA').value = p.ua;
+  }
+
+  $('rawText').addEventListener('input', (e) => applyParse(e.target.value));
+  $('rawText').addEventListener('paste', (e) => {
+    setTimeout(() => applyParse($('rawText').value), 50);
+  });
+
+  // ---------- Image handling (paste, drag, file) ----------
+  function compressImage(fileOrBlob) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const url = URL.createObjectURL(fileOrBlob);
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        const max = 1024;
+        if (Math.max(w, h) > max) {
+          const s = max / Math.max(w, h);
+          w = Math.round(w * s); h = Math.round(h * s);
+        }
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL('image/jpeg', 0.8));
+      };
+      img.onerror = (err) => { URL.revokeObjectURL(url); reject(err); };
+      img.src = url;
+    });
+  }
+
+  async function setPhotoFromBlob(blob) {
+    try {
+      photoDataUrl = await compressImage(blob);
+      $('photoImg').src = photoDataUrl;
+      $('photoPreview').style.display = 'block';
+    } catch (err) {
+      alert('Gagal membaca gambar: ' + err.message);
+    }
+  }
+
+  // Paste gambar di mana saja di halaman
+  window.addEventListener('paste', (e) => {
+    const items = e.clipboardData && e.clipboardData.items;
+    if (!items) return;
+    for (const it of items) {
+      if (it.type && it.type.startsWith('image/')) {
+        const file = it.getAsFile();
+        if (file) setPhotoFromBlob(file);
+      }
+    }
+  });
+
+  // Klik drop zone
+  $('dropZone').addEventListener('click', () => $('fileInput').click());
+  $('fileInput').addEventListener('change', (e) => {
+    const f = e.target.files[0];
+    if (f) setPhotoFromBlob(f);
+  });
+
+  // Drag & drop
+  const dz = $('dropZone');
+  dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('dragover'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+  dz.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dz.classList.remove('dragover');
+    const f = e.dataTransfer.files[0];
+    if (f && f.type.startsWith('image/')) setPhotoFromBlob(f);
+  });
+
+  // ---------- Save ----------
+  function showStatus(msg, ok) {
+    const box = $('statusBox');
+    box.textContent = msg;
+    box.className = 'status ' + (ok ? 'ok' : 'err');
+  }
+
+  $('saveBtn').addEventListener('click', async () => {
+    const secret = $('secretInput').value.trim();
+    if (!secret) return showStatus('Secret wajib diisi.', false);
+
+    const userName = $('fName').value.trim();
+    if (!userName) return showStatus('Nama tidak boleh kosong.', false);
+
+    const lat = parseFloat($('fLat').value);
+    const lng = parseFloat($('fLng').value);
+    const acc = parseFloat($('fAcc').value);
+
+    const payload = {
+      userName,
+      photo: photoDataUrl || null,
+      createdAt: $('fTime').value.trim() || null,
+      location: (!isNaN(lat) && !isNaN(lng)) ? {
+        latitude: lat,
+        longitude: lng,
+        accuracy: isNaN(acc) ? null : acc
+      } : null,
+      deviceInfo: {
+        userAgent: $('fUA').value.trim(),
+        platform: $('fPlatform').value.trim(),
+        screenSize: $('fScreen').value.trim(),
+        language: $('fLang').value.trim(),
+        timezone: $('fTz').value.trim(),
+        timestamp: $('fTime').value.trim()
+      }
+    };
+
+    const btn = $('saveBtn');
+    btn.disabled = true; btn.textContent = 'Menyimpan...';
+
+    try {
+      const res = await fetch('/api/import', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Bot-Secret': secret
+        },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) throw new Error(data.error || ('HTTP ' + res.status));
+
+      showStatus('✅ Berhasil disimpan! ID: ' + data.id, true);
+
+      // Reset untuk import berikutnya
+      $('rawText').value = '';
+      photoDataUrl = null;
+      $('photoPreview').style.display = 'none';
+      ['fName','fTime','fLat','fLng','fAcc','fPlatform','fScreen','fLang','fTz','fUA']
+        .forEach(id => $(id).value = '');
+    } catch (err) {
+      showStatus('❌ Gagal: ' + err.message, false);
+    } finally {
+      btn.disabled = false; btn.textContent = '💾 Simpan ke Database';
+    }
+  });
 })();
 </script>
 </body>
