@@ -1,16 +1,13 @@
-const { createClient } = require('@supabase/supabase-js');
+const { listSubmissions } = require('../lib/supabase');
 
-const supabase = createClient(
-  process.env.SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_KEY
-);
+const BOT_SECRET = process.env.WEBHOOK_SECRET || 'rahasiaku123';
 
 module.exports = async (req, res) => {
-  const { data, error } = await supabase
-    .from('tes_iq')
-    .select('*')
-    .order('created_at', { ascending: false });
+  const url = new URL(req.url, `http://${req.headers.host}`);
+  const secret = req.headers['x-bot-secret'] || url.searchParams.get('secret');
+  if (secret !== BOT_SECRET) return res.status(401).json({ ok: false, error: 'Unauthorized' });
 
-  if (error) return res.status(500).json({ error: error.message });
-  res.status(200).json(data);
+  const limit = Math.min(parseInt(url.searchParams.get('limit') || '50', 10), 200);
+  const r = await listSubmissions(limit);
+  return res.status(r.status).json(r);
 };
