@@ -4,65 +4,401 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Import Data Lama — Bot Tes IQ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
-    --cyan: #85d3df; --yellow: #f5a623; --dark: #1e1e1e;
-    --light: #f5f7f8; --muted: #5b6472; --ok: #2ecc71; --err: #e74c3c;
+    --bg: #ffffff;
+    --card: #f5f7f8;
+    --surface: #ffffff;
+    --border: #1e1e1e;
+    --border-soft: #cfd4dc;
+    --text: #1f2328;
+    --muted: #5b6472;
+    --banner: #f5a623;
+    --accent: #85d3df;
+    --accent-hover: #6ec6d4;
+    --danger: #e53935;
+    --danger-bg: #fdecec;
+    --good: #1b873f;
+    --good-bg: #eaf7ee;
+    --cyan: #85d3df;
+    --yellow: #f5a623;
+    --dark: #1e1e1e;
+    --light: #ffffff;
+    --ok: #1b873f;
+    --err: #e53935;
+    --shadow: 7px 7px 0px #1e1e1e;
+    --shadow-sm: 4px 4px 0px #1e1e1e;
+    --shadow-xs: 2px 2px 0px #1e1e1e;
   }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: var(--cyan); color: var(--dark);
-    padding: 24px; min-height: 100vh;
-    background-image: radial-gradient(circle, rgba(30,30,30,0.08) 1px, transparent 1px);
-    background-size: 24px 24px;
+    font-family: 'IBM Plex Mono', 'Courier New', monospace;
+    background: var(--card);
+    background-image: radial-gradient(rgba(30, 30, 30, 0.08) 1.2px, transparent 1.2px);
+    background-size: 20px 20px;
+    color: var(--text);
+    padding: 28px 20px 36px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    -webkit-font-smoothing: antialiased;
   }
+
   .container { max-width: 900px; margin: 0 auto; }
-  header { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+
+  header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 22px;
+    animation: cardIn 0.3s ease-out both;
+  }
+
   .logo {
-    width: 56px; height: 56px; background: var(--yellow);
-    border: 4px solid var(--dark); border-radius: 14px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 28px; box-shadow: 5px 5px 0 var(--dark);
+    width: 58px;
+    height: 58px;
+    flex-shrink: 0;
+    background: var(--banner);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    box-shadow: var(--shadow-sm);
   }
-  h1 { font-size: 24px; font-weight: 800; }
+
+  h1 {
+    font-family: 'Quicksand', sans-serif;
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes accentMove {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+  }
+
   .card {
-    background: var(--light); border: 4px solid var(--dark);
-    border-radius: 16px; padding: 20px;
-    box-shadow: 6px 6px 0 var(--dark); margin-bottom: 18px;
+    position: relative;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 26px 22px 22px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+    overflow: hidden;
+    animation: cardIn 0.35s ease-out both;
   }
-  label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; }
-  textarea, input[type="text"], input[type="number"] {
-    width: 100%; padding: 10px 12px;
-    border: 3px solid var(--dark); border-radius: 10px;
-    font-size: 14px; font-family: inherit; background: #fff;
+
+  .card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 8px;
+    background: linear-gradient(90deg, var(--banner), var(--accent), var(--banner));
+    background-size: 200% 100%;
+    border-bottom: 1.5px solid var(--border);
+    animation: accentMove 4s linear infinite;
   }
-  textarea { min-height: 180px; resize: vertical; font-family: monospace; font-size: 13px; }
-  input:focus, textarea:focus { outline: none; border-color: var(--yellow); }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  @media (max-width: 600px) { .grid2 { grid-template-columns: 1fr; } }
+
+  label {
+    display: block;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--text);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin-bottom: 7px;
+  }
+
+  textarea, input[type="text"], input[type="password"], input[type="number"] {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-family: 'IBM Plex Mono', 'Courier New', monospace;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow-xs);
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  textarea { min-height: 180px; resize: vertical; font-size: 0.8rem; line-height: 1.55; }
+  input::placeholder, textarea::placeholder { color: #9aa3b2; }
+  input:focus, textarea:focus {
+    outline: none;
+    border-color: var(--border);
+    box-shadow: 3px 3px 0px var(--accent);
+  }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 600px) {
+    body { padding: 16px 12px 28px; }
+    .grid2 { grid-template-columns: 1fr; }
+    .card { padding: 24px 16px 18px; box-shadow: 5px 5px 0px var(--border); }
+    h1 { font-size: 1.35rem; }
+  }
+
   button {
-    padding: 12px 20px; border: 3px solid var(--dark); border-radius: 10px;
-    background: var(--yellow); font-weight: 700; font-size: 15px;
-    cursor: pointer; font-family: inherit; box-shadow: 4px 4px 0 var(--dark);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 12px 20px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    background: var(--accent);
+    color: var(--text);
+    font-weight: 700;
+    font-size: 0.86rem;
+    cursor: pointer;
+    font-family: 'IBM Plex Mono', 'Courier New', monospace;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease;
   }
-  button:active { transform: translate(2px,2px); box-shadow: 2px 2px 0 var(--dark); }
-  button.secondary { background: #fff; }
-  button:disabled { opacity: .5; cursor: not-allowed; }
+  button:hover:not(:disabled) {
+    background: var(--accent-hover);
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0px var(--border);
+  }
+  button:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: var(--shadow-xs);
+  }
+  button.secondary { background: var(--surface); color: var(--text); }
+  button.secondary:hover:not(:disabled) { background: #eef8fa; }
+  button:disabled {
+    background: #d8e2e6;
+    color: var(--muted);
+    cursor: not-allowed;
+    box-shadow: var(--shadow-xs);
+    transform: none;
+  }
+
   .drop-zone {
-    border: 3px dashed var(--dark); border-radius: 12px;
-    padding: 24px; text-align: center; background: #fff; cursor: pointer;
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    padding: 26px 18px;
+    text-align: center;
+    background: var(--card);
+    color: var(--text);
+    font-size: 0.84rem;
+    line-height: 1.55;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
   }
-  .drop-zone.dragover { background: #e6f7fa; border-color: var(--yellow); }
+  .drop-zone:hover, .drop-zone.dragover {
+    background: #eef8fa;
+    border-color: var(--banner);
+  }
+
   .photo-preview {
-    margin-top: 12px; border: 3px solid var(--dark); border-radius: 12px;
-    overflow: hidden; max-width: 320px; display: none;
+    margin-top: 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 6px;
+    background: var(--surface);
+    box-shadow: var(--shadow-xs);
+    overflow: hidden;
+    max-width: 340px;
+    display: none;
   }
-  .photo-preview img { display: block; width: 100%; height: auto; }
-  .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
-  .status { padding: 12px 16px; border-radius: 10px; font-weight: 600; margin-top: 12px; display: none; }
-  .status.ok { background: #d4f8e1; color: #1a7f37; border: 2px solid var(--ok); display: block; }
-  .status.err { background: #fde8e8; color: #b42318; border: 2px solid var(--err); display: block; }
+  .photo-preview img { display: block; width: 100%; height: auto; border-radius: 6px; }
+
+  .hint { font-size: 0.74rem; color: var(--muted); margin-top: 7px; line-height: 1.45; }
+
+  .status {
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.84rem;
+    margin-top: 14px;
+    display: none;
+    box-shadow: var(--shadow-xs);
+  }
+  .status.ok {
+    background: var(--good-bg);
+    color: var(--good);
+    border: 1.5px solid var(--good);
+    display: block;
+  }
+  .status.err {
+    background: var(--danger-bg);
+    color: var(--danger);
+    border: 1.5px solid var(--danger);
+    display: block;
+  }
+
+  /* ---------- Custom Footer (Fhrydl) ---------- */
+  .page-footer {
+    width: 100%;
+    max-width: 460px;
+    margin: 28px auto 0;
+    padding-top: 16px;
+    border-top: 1.5px dashed var(--border-soft);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.78rem;
+    color: var(--text);
+  }
+  .info-sent {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin: 0;
+  }
+  .footer-socials {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .social-link {
+    width: 38px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    background: var(--border);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    text-decoration: none;
+    box-shadow: var(--shadow-xs);
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease;
+  }
+  .social-link svg {
+    width: 19px;
+    height: 19px;
+    display: block;
+  }
+  .social-link:hover {
+    background: #333333;
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0px var(--border);
+  }
+  .social-link:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0px var(--border);
+  }
+  .btn-donate {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    padding: 10px 16px;
+    background: var(--banner);
+    color: var(--border);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'IBM Plex Mono', 'Courier New', monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: var(--shadow-xs);
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease;
+  }
+  .btn-donate svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+  .btn-donate:hover {
+    background: #ffb73b;
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0px var(--border);
+  }
+  .btn-donate:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0px var(--border);
+  }
+  .hidden { display: none !important; }
+
+  /* ---------- Modal Donasi ---------- */
+  .donate-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(30, 30, 30, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 1100;
+  }
+  .donate-modal-card {
+    position: relative;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 8px 8px 0px var(--border);
+    max-width: 340px;
+    width: 100%;
+    padding: 24px 20px 20px;
+    text-align: center;
+    animation: cardIn 0.2s ease-out both;
+  }
+  .donate-modal-card h3 {
+    font-family: 'Quicksand', sans-serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .donate-desc {
+    margin: 6px 0 16px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .donate-img-wrap {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 8px;
+    overflow: hidden;
+  }
+  .donate-img-wrap img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 4px;
+  }
+  .donate-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--border);
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: var(--shadow-xs);
+  }
+  .donate-close:hover { background: var(--banner); }
 </style>
 </head>
 <body>
@@ -156,7 +492,78 @@
   </div>
   <div class="status" id="statusBox"></div>
 
+<footer class="page-footer">
+                <p class="info-sent">
+                    <small>Created by Fhrydl</small>
+                </p>
+
+                <div class="footer-socials" aria-label="Media sosial">
+                    <a class="social-link" href="https://instagram.com/hyyfhri" target="_blank" rel="noopener noreferrer" title="Instagram: @hyyfhri" aria-label="Instagram @hyyfhri">
+                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                        </svg>
+                    </a>
+
+                    <a class="social-link" href="https://wa.me/62882016233203" target="_blank" rel="noopener noreferrer" title="WhatsApp: 62882016233203" aria-label="WhatsApp 62882016233203">
+                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+                        </svg>
+                    </a>
+
+                    <a class="social-link" href="https://t.me/Fhrydl" target="_blank" rel="noopener noreferrer" title="Telegram: @Fhrydl" aria-label="Telegram Fhrydl">
+                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M20.665 3.717l-17.73 6.837c-1.21.486-1.203 1.161-.222 1.462l4.552 1.42 10.532-6.645c.498-.303.953-.14.579.192l-8.533 7.701h-.002l.002.001-.314 4.692c.46 0 .663-.211.921-.46l2.211-2.15 4.599 3.397c.848.467 1.457.227 1.668-.785l3.019-14.228c.309-1.239-.473-1.8-1.282-1.434z"/>
+                        </svg>
+                    </a>
+
+                    <a class="social-link" href="https://discord.gg/fJA8KKxD" target="_blank" rel="noopener noreferrer" title="Discord: @fhrydl_" aria-label="Discord @fhrydl_">
+                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+                        </svg>
+                    </a>
+
+                    <a class="social-link" href="https://github.com/Fhrydl" target="_blank" rel="noopener noreferrer" title="GitHub: Fhrydl" aria-label="GitHub Fhrydl">
+                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+                        </svg>
+                    </a>
+                </div>
+
+                <button type="button" class="btn-donate" id="btnDonate" onclick="openDonateModal()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"></path>
+                    </svg>
+                    <span>Donasi</span>
+                </button>
+            </footer>
 </div>
+
+<!-- Modal Donasi -->
+    <div class="donate-modal hidden" id="donateModal" role="dialog" aria-modal="true" aria-labelledby="donateTitle" onclick="handleModalBackdrop(event)">
+        <div class="donate-modal-card">
+            <button type="button" class="donate-close" onclick="closeDonateModal()" aria-label="Tutup">&times;</button>
+            <h3 id="donateTitle">Donasi</h3>
+            <p class="donate-desc">seikhlasnya hehe</p>
+            <div class="donate-img-wrap">
+                <img src="https://i.ibb.co.com/ch7P2rJL/IMG-9970.jpg" alt="QR Donasi Fhrydl" loading="lazy">
+            </div>
+        </div>
+<script>
+  function openDonateModal() {
+    const modal = document.getElementById('donateModal');
+    if (modal) modal.classList.remove('hidden');
+  }
+  function closeDonateModal() {
+    const modal = document.getElementById('donateModal');
+    if (modal) modal.classList.add('hidden');
+  }
+  function handleModalBackdrop(event) {
+    if (event.target.id === 'donateModal') closeDonateModal();
+  }
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') closeDonateModal();
+  });
+</script>
 
 <script>
 (function () {
