@@ -567,6 +567,7 @@
   }
   .donate-close:hover { background: var(--banner); }
 </style>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 </head>
 <body>
 <div class="container">
@@ -628,6 +629,7 @@
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px;flex-wrap:wrap">
         <h2 style="font-size:18px">📋 Data Terbaru</h2>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="secondary" id="exportExcelBtn">📊 Export Excel</button>
           <button class="secondary" id="importLinkBtn">📥 Import Data Lama</button>
           <button class="secondary" id="refreshBtn">🔄 Refresh</button>
         </div>
@@ -998,6 +1000,234 @@
     if (e.key === 'Enter') attemptLogin();
   });
 
+  // -------- Export Excel (.xlsx) + Foto --------
+  function normalizePhotoForExcel(dataUrl) {
+    return new Promise((resolve) => {
+      if (!dataUrl || typeof dataUrl !== 'string') return resolve(null);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const maxW = 108, maxH = 96;
+          const natW = img.naturalWidth || 100;
+          const natH = img.naturalHeight || 100;
+          const scale = Math.min(maxW / natW, maxH / natH, 1);
+          const dispW = Math.max(24, Math.round(natW * scale));
+          const dispH = Math.max(24, Math.round(natH * scale));
+
+          const match = dataUrl.match(/^data:image\/(png|jpe?g);base64,/i);
+          if (match) {
+            const ext = match[1].toLowerCase() === 'png' ? 'png' : 'jpeg';
+            return resolve({ base64: dataUrl, extension: ext, width: dispW, height: dispH });
+          }
+
+          // Konversi format lain (mis. webp) ke JPEG agar kompatibel di Excel
+          const c = document.createElement('canvas');
+          c.width = natW;
+          c.height = natH;
+          c.getContext('2d').drawImage(img, 0, 0);
+          const jpgUrl = c.toDataURL('image/jpeg', 0.85);
+          resolve({ base64: jpgUrl, extension: 'jpeg', width: dispW, height: dispH });
+        } catch (e) {
+          resolve(null);
+        }
+      };
+      img.onerror = () => resolve(null);
+      img.src = dataUrl;
+    });
+  }
+
+  async function exportToExcel() {
+    if (!Array.isArray(currentData) || !currentData.length) {
+      alert('Belum ada data untuk diunduh.');
+      return;
+    }
+
+    const btn = $('exportExcelBtn');
+    const origText = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ Menyiapkan Excel...'; }
+
+    const today = new Date().toISOString().slice(0, 10);
+
+    try {
+      if (window.ExcelJS) {
+        const wb = new ExcelJS.Workbook();
+        wb.creator = 'Bot Tes IQ';
+        wb.created = new Date();
+
+        const ws = wb.addWorksheet('Data Tes IQ', {
+          views: [{ state: 'frozen', ySplit: 1 }]
+        });
+
+        ws.columns = [
+          { header: 'No', key: 'no', width: 5 },
+          { header: 'ID', key: 'id', width: 10 },
+          { header: 'Waktu', key: 'waktu', width: 20 },
+          { header: 'Nama', key: 'nama', width: 22 },
+          { header: 'Foto', key: 'foto', width: 18 },
+          { header: 'Skor IQ', key: 'iq', width: 10 },
+          { header: 'Kategori IQ', key: 'kategori', width: 18 },
+          { header: 'Benar', key: 'benar', width: 8 },
+          { header: 'Total Soal', key: 'total', width: 11 },
+          { header: 'Paket', key: 'paket', width: 10 },
+          { header: 'Latitude', key: 'lat', width: 13 },
+          { header: 'Longitude', key: 'lng', width: 13 },
+          { header: 'Akurasi (m)', key: 'acc', width: 12 },
+          { header: 'Google Maps', key: 'maps', width: 38 },
+          { header: 'Platform', key: 'platform', width: 16 },
+          { header: 'Layar', key: 'layar', width: 12 },
+          { header: 'Bahasa', key: 'bahasa', width: 10 },
+          { header: 'Zona Waktu', key: 'tz', width: 16 },
+          { header: 'User Agent', key: 'ua', width: 42 },
+          { header: 'Jawaban', key: 'jawaban', width: 26 }
+        ];
+
+        // Styling header
+        const headerRow = ws.getRow(1);
+        headerRow.height = 28;
+        headerRow.eachCell((cell) => {
+          cell.font = { bold: true, color: { argb: 'FF1E1E1E' }, size: 11 };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF5A623' } };
+          cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+          cell.border = {
+            top: { style: 'thin', color: { argb: 'FF1E1E1E' } },
+            left: { style: 'thin', color: { argb: 'FF1E1E1E' } },
+            bottom: { style: 'thin', color: { argb: 'FF1E1E1E' } },
+            right: { style: 'thin', color: { argb: 'FF1E1E1E' } }
+          };
+        });
+
+        for (let i = 0; i < currentData.length; i++) {
+          const r = currentData[i];
+          const dev = r.device_info || {};
+          const answers = Array.isArray(r.answers)
+            ? r.answers.map((a) => String.fromCharCode(65 + a)).join(', ')
+            : '';
+          const hasCoords = r.latitude != null && r.longitude != null;
+
+          const row = ws.addRow({
+            no: i + 1,
+            id: r.id != null ? r.id : '',
+            waktu: formatDate(r.created_at),
+            nama: r.user_name || 'Tanpa nama',
+            foto: r.photo_base64 ? '' : 'Tidak ada',
+            iq: r.quiz_iq != null ? r.quiz_iq : '',
+            kategori: r.quiz_category || '',
+            benar: r.quiz_score != null ? r.quiz_score : '',
+            total: r.quiz_total != null ? r.quiz_total : '',
+            paket: r.quiz_package != null ? 'Paket ' + r.quiz_package : '',
+            lat: r.latitude != null ? r.latitude : '',
+            lng: r.longitude != null ? r.longitude : '',
+            acc: r.accuracy != null ? r.accuracy : '',
+            maps: hasCoords ? `https://maps.google.com/?q=${r.latitude},${r.longitude}` : '',
+            platform: dev.platform || '',
+            layar: dev.screenSize || '',
+            bahasa: dev.language || '',
+            tz: dev.timezone || '',
+            ua: dev.userAgent || '',
+            jawaban: answers
+          });
+
+          row.eachCell((cell) => {
+            cell.alignment = { vertical: 'middle', wrapText: true };
+            cell.border = {
+              top: { style: 'thin', color: { argb: 'FFCFD4DC' } },
+              left: { style: 'thin', color: { argb: 'FFCFD4DC' } },
+              bottom: { style: 'thin', color: { argb: 'FFCFD4DC' } },
+              right: { style: 'thin', color: { argb: 'FFCFD4DC' } }
+            };
+          });
+
+          if (r.photo_base64) {
+            const imgInfo = await normalizePhotoForExcel(r.photo_base64);
+            if (imgInfo) {
+              row.height = 82;
+              const imgId = wb.addImage({
+                base64: imgInfo.base64,
+                extension: imgInfo.extension
+              });
+              // Kolom 'Foto' berada di index 4 (0-based, yaitu kolom E)
+              ws.addImage(imgId, {
+                tl: { col: 4.08, row: i + 1 + 0.06 },
+                ext: { width: imgInfo.width, height: imgInfo.height },
+                editAs: 'oneCell'
+              });
+            } else {
+              row.height = 24;
+              row.getCell('foto').value = 'Gagal muat foto';
+            }
+          } else {
+            row.height = 24;
+          }
+        }
+
+        const buffer = await wb.xlsx.writeBuffer();
+        const blob = new Blob([buffer], {
+          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `data-tes-iq-${today}.xlsx`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        return;
+      }
+
+      // Fallback CSV jika library ExcelJS gagal dimuat
+      const rows = currentData.map((r, idx) => {
+        const dev = r.device_info || {};
+        const answers = Array.isArray(r.answers)
+          ? r.answers.map((a) => String.fromCharCode(65 + a)).join(', ')
+          : '';
+        const hasCoords = r.latitude != null && r.longitude != null;
+        return {
+          'No': idx + 1,
+          'ID': r.id != null ? r.id : '',
+          'Waktu': formatDate(r.created_at),
+          'Nama': r.user_name || 'Tanpa nama',
+          'Ada Foto': r.photo_base64 ? 'Ya' : 'Tidak',
+          'Skor IQ': r.quiz_iq != null ? r.quiz_iq : '',
+          'Kategori IQ': r.quiz_category || '',
+          'Benar': r.quiz_score != null ? r.quiz_score : '',
+          'Total Soal': r.quiz_total != null ? r.quiz_total : '',
+          'Paket': r.quiz_package != null ? 'Paket ' + r.quiz_package : '',
+          'Latitude': r.latitude != null ? r.latitude : '',
+          'Longitude': r.longitude != null ? r.longitude : '',
+          'Akurasi (m)': r.accuracy != null ? r.accuracy : '',
+          'Google Maps': hasCoords ? `https://maps.google.com/?q=${r.latitude},${r.longitude}` : '',
+          'Platform': dev.platform || '',
+          'Layar': dev.screenSize || '',
+          'Bahasa': dev.language || '',
+          'Zona Waktu': dev.timezone || '',
+          'User Agent': dev.userAgent || '',
+          'Jawaban': answers
+        };
+      });
+      const headers = Object.keys(rows[0]);
+      const csvEscape = (v) => `"${String(v).replace(/"/g, '""')}"`;
+      const csv = '\uFEFF' + [
+        headers.map(csvEscape).join(','),
+        ...rows.map((r) => headers.map((h) => csvEscape(r[h])).join(','))
+      ].join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `data-tes-iq-${today}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      alert('Gagal membuat file Excel: ' + err.message);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = origText; }
+    }
+  }
+
+  $('exportExcelBtn').addEventListener('click', exportToExcel);
   $('refreshBtn').addEventListener('click', loadData);
   $('importLinkBtn').addEventListener('click', () => {
     location.href = '/import.html';
